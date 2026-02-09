@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Eternal Valentine</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Dancing+Script:wght@600&family=Playfair+Display&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background: radial-gradient(circle, #1a0b0f, #000);
+      font-family: 'Playfair Display', serif;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      color: #e6dcdc;
+    }
+
+    /* Fog */
+    .fog {
+      position: absolute;
+      width: 200%;
+      height: 100%;
+      background: linear-gradient(
+        to right,
+        rgba(255,255,255,0.05),
+        rgba(255,255,255,0.15),
+        rgba(255,255,255,0.05)
+      );
+      animation: drift 60s linear infinite;
+      z-index: 0;
+    }
+
+    .fog.second {
+      animation-duration: 90s;
+      opacity: 0.6;
+    }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .letter {
+      background: linear-gradient(180deg, #1c0f14, #12070b);
+      padding: 40px;
+      border-radius: 12px;
+      max-width: 440px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(150,0,0,0.5);
+      position: relative;
+      z-index: 2;
+      border: 1px solid #4b0f18;
+    }
+
+    .letter:before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid #6b1a24;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    h1 {
+      font-family: 'UnifrakturCook', cursive;
+      color: #b11226;
+      font-size: 38px;
+      text-shadow: 0 0 10px rgba(177,18,38,0.6);
+    }
+
+    h2 {
+      font-family: 'Dancing Script', cursive;
+      color: #d14b5a;
+      font-size: 26px;
+    }
+
+    p {
+      color: #e0cfcf;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 26px;
+      font-size: 16px;
+      border-radius: 25px;
+      border: 1px solid #8b1e1e;
+      cursor: pointer;
+      background: transparent;
+      color: #d14b5a;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #8b1e1e;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(139,30,30,0.8);
+    }
+
+    img {
+      display: none;
+      margin-top: 20px;
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid #5a0f18;
+    }
+
+    #typedMessage {
+      margin-top: 20px;
+      font-family: 'Dancing Script', cursive;
+      font-size: 22px;
+      color: #d14b5a;
+      min-height: 80px;
+    }
+
+    .signature {
+      display: none;
+      margin-top: 25px;
+      text-align: right;
+      font-family: 'Dancing Script', cursive;
+      font-size: 28px;
+      color: #b11226;
+    }
+
+    /* Wax seal */
+    .seal {
+      display: none;
+      margin: 30px auto 0;
+      width: 80px;
+      height: 80px;
+      background: radial-gradient(circle at top left, #c4162a, #5a0f18);
+      border-radius: 50%;
+      color: #fff;
+      font-family: 'UnifrakturCook', cursive;
+      font-size: 22px;
+      line-height: 80px;
+      transform: scale(2) translateY(-40px);
+      opacity: 0;
+    }
+
+    .seal.stamp {
+      animation: stampDown 0.8s ease-out forwards;
+    }
+
+    @keyframes stampDown {
+      0% { transform: scale(2) translateY(-40px); opacity: 0; }
+      60% { transform: scale(0.9) translateY(0); opacity: 1; }
+      80% { transform: scale(1.05); }
+      100% {
+        transform: scale(1);
+        box-shadow:
+          inset 0 0 10px rgba(255,255,255,0.3),
+          0 8px 20px rgba(0,0,0,0.7);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fog -->
+  <div class="fog"></div>
+  <div class="fog second"></div>
+
+  <!-- Gothic Piano Music -->
+  <audio id="piano" loop>
+    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_8b6b8b91a1.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="letter">
+    <h1>My Eternal Debo Bebo 🩸</h1>
+
+    <p>
+      Bound by fate, written in shadow,<br>
+      my heart beats only for you.
+    </p>
+
+    <h2>Will you be my Valentine?</h2>
+
+    <!-- Buttons wrapper -->
+    <div id="buttons">
+      <button onclick="sayYes()">Yes, forever 🖤</button>
+      <button onclick="sayNo()">No</button>
+    </div>
+
+    <p id="response"></p>
+
+    <img id="yesImage" src="image.jpg" alt="She said yes">
+
+    <div id="typedMessage"></div>
+
+    <div class="seal" id="seal">YES</div>
+
+    <div class="signature">
+      Eternally yours,<br>
+      Eren
+    </div>
+  </div>
+
+  <script>
+    const loveText = "I'll never let you down ever again baby,\nI love you sooooooooo much 💋❤️";
+    let index = 0;
+
+    function typeMessage() {
+      if (index < loveText.length) {
+        document.getElementById("typedMessage").innerHTML += 
+          loveText.charAt(index) === "\n" ? "<br>" : loveText.charAt(index);
+        index++;
+        setTimeout(typeMessage, 70);
+      }
+    }
+
+    function sayYes() {
+      // Hide buttons
+      document.getElementById("buttons").style.display = "none";
+
+      document.getElementById("response").innerHTML = "Bound to you for eternity 🩸";
+      document.getElementById("yesImage").style.display = "block";
+
+      const seal = document.getElementById("seal");
+      seal.style.display = "block";
+      seal.classList.add("stamp");
+
+      document.querySelector(".signature").style.display = "block";
+
+      const music = document.getElementById("piano");
+      music.volume = 0.35;
+      music.play();
+
+      typeMessage();
+    }
+
+    function sayNo() {
+      document.getElementById("response").innerHTML = "I shall wait… in the shadows 🦇";
+    }
+  </script>
+
+</body>
+</html>
